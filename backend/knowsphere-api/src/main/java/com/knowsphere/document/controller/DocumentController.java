@@ -83,8 +83,7 @@ public class DocumentController {
     search(
             @RequestParam("question") String question) {
 
-        if (question == null ||
-                question.isBlank()) {
+        if (question == null || question.isBlank()) {
 
             return ResponseEntity.badRequest()
                     .body(
@@ -116,12 +115,9 @@ public class DocumentController {
     // =========================================================
 
     /*
-     * Endpoint:
-     *
      * POST /api/v1/documents/ask
      *
-     * RAG searches all chunks belonging to
-     * the currently authenticated user.
+     * Searches the authenticated user's document chunks.
      */
 
     @PostMapping("/ask")
@@ -149,18 +145,13 @@ public class DocumentController {
     // =========================================================
 
     /*
-     * Endpoint:
-     *
      * POST /api/v1/documents/{documentId}/ask
      *
      * Example:
+     * POST /api/v1/documents/14/ask
      *
-     * POST /api/v1/documents/12/ask
-     *
-     * The DocumentService first verifies that document 12
-     * belongs to the authenticated user.
-     *
-     * Then it performs the normal USER-BASED RAG.
+     * The service verifies that the document belongs
+     * to the authenticated user.
      */
 
     @PostMapping("/{documentId}/ask")
@@ -272,7 +263,14 @@ public class DocumentController {
     // SUMMARIZE DOCUMENT
     // =========================================================
 
-    @PostMapping("/{documentId}/summarize")
+    /*
+     * POST /api/v1/documents/{documentId}/summary
+     *
+     * Example:
+     * POST /api/v1/documents/14/summary
+     */
+
+    @PostMapping("/{documentId}/summary")
     public ResponseEntity<ApiResponse<String>>
     summarize(
             @PathVariable Long documentId) {
@@ -296,7 +294,14 @@ public class DocumentController {
     // EXPLAIN DOCUMENT
     // =========================================================
 
-    @PostMapping("/{documentId}/explain")
+    /*
+     * POST /api/v1/documents/{documentId}/explanation
+     *
+     * Example:
+     * POST /api/v1/documents/14/explanation
+     */
+
+    @PostMapping("/{documentId}/explanation")
     public ResponseEntity<ApiResponse<String>>
     explain(
             @PathVariable Long documentId) {
@@ -315,3 +320,4 @@ public class DocumentController {
         );
     }
 }
+

@@ -17,6 +17,7 @@ import com.knowsphere.document.repository.DocumentChunkRepository;
 import com.knowsphere.document.repository.DocumentRepository;
 import com.knowsphere.user.entity.User;
 import com.knowsphere.user.repository.UserRepository;
+
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
@@ -411,16 +412,6 @@ public class DocumentService {
 
         // -----------------------------------------------------
         // 3. Retrieve relevant chunks
-        //
-        // IMPORTANT:
-        //
-        // RagService receives the CURRENT USER ID.
-        //
-        // Therefore RAG can ONLY search:
-        //
-        // user_id = current authenticated user
-        //
-        // It cannot retrieve another user's chunks.
         // -----------------------------------------------------
 
         List<DocumentChunk> relevantChunks =
@@ -492,19 +483,6 @@ public class DocumentService {
 
     // =========================================================
     // COMPATIBILITY METHOD
-    // =========================================================
-    //
-    // This method exists because some existing controller/code
-    // may still call:
-    //
-    // documentService.ask(documentId, question)
-    //
-    // The current RAG architecture is USER-BASED, not
-    // document-ID-based.
-    //
-    // We still verify that the document belongs to the
-    // authenticated user before performing RAG.
-    //
     // =========================================================
 
     public AskDocumentResponse ask(
@@ -592,8 +570,19 @@ public class DocumentService {
         String email =
                 authentication.getName();
 
+        if (email == null ||
+                email.isBlank()) {
+
+            throw new AuthenticationRequiredException(
+                    "Authenticated user email is missing"
+            );
+        }
+
+        String normalizedEmail =
+                email.trim().toLowerCase();
+
         return userRepository
-                .findByEmail(email)
+                .findByEmailIgnoreCase(normalizedEmail)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "User not found"
@@ -823,3 +812,4 @@ public class DocumentService {
         }
     }
 }
+

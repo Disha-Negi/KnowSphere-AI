@@ -232,7 +232,7 @@ public class NoteService {
             );
         }
 
-        return userRepository.findByEmail(email)
+        return userRepository.findByEmailIgnoreCase(email)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "User not found"

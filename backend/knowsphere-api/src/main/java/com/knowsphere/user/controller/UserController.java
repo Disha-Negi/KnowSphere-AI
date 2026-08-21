@@ -2,10 +2,12 @@ package com.knowsphere.user.controller;
 
 import com.knowsphere.common.dto.ApiResponse;
 import com.knowsphere.user.dto.ChangePasswordRequest;
+import com.knowsphere.user.dto.ForgotPasswordRequest;
 import com.knowsphere.user.dto.LoginRequest;
 import com.knowsphere.user.dto.LoginResponse;
 import com.knowsphere.user.dto.ProfileResponse;
 import com.knowsphere.user.dto.RegisterRequest;
+import com.knowsphere.user.dto.ResetPasswordRequest;
 import com.knowsphere.user.dto.UpdateProfileRequest;
 import com.knowsphere.user.dto.UserResponse;
 import com.knowsphere.user.service.UserService;
@@ -63,6 +65,46 @@ public class UserController {
                         true,
                         "Login successful",
                         response
+                )
+        );
+    }
+
+
+    // =========================================================
+    // FORGOT PASSWORD
+    // =========================================================
+
+    @PostMapping("/forgot-password")
+    public ResponseEntity<ApiResponse<String>> forgotPassword(
+            @Valid @RequestBody ForgotPasswordRequest request) {
+
+        userService.forgotPassword(request);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        true,
+                        "Password reset email sent successfully",
+                        "Please check your email for the password reset link."
+                )
+        );
+    }
+
+
+    // =========================================================
+    // RESET PASSWORD
+    // =========================================================
+
+    @PostMapping("/reset-password")
+    public ResponseEntity<ApiResponse<String>> resetPassword(
+            @Valid @RequestBody ResetPasswordRequest request) {
+
+        userService.resetPassword(request);
+
+        return ResponseEntity.ok(
+                new ApiResponse<>(
+                        true,
+                        "Password reset successfully",
+                        "Your password has been updated. You can now log in."
                 )
         );
     }
